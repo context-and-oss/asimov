@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E100 — {{Area}} environments — {{Repo}} docs</title>
+<link rel="stylesheet" href="_chrome.css">
+<!--
+  E100 HTML template: the page an environments document is written as. Read at run-time
+  through the authoring file beside it and, through it, by the asimov-design skill's
+  environments path:
+    e100-environments-authoring.md — where the names are read from, the rendering, the checks
+  The page links the site's chrome (documentation/_chrome.css) and adds a few rules of its
+  own below; it carries no copy of the chrome.
+
+  HOW TO USE
+  - Copy the page substituting {{X}} placeholders only; drop this comment. One chip:
+    .status-chip (Draft → Approved, the owner's call), with the version.
+  - The nav block between the asimov-nav markers is the site's; leave the pair as it is.
+  - §3 is what the site reads: an <h3> whose text starts "3.1" or "3.2", followed by a
+    <table class="plain env">. Keep that form exactly.
+
+  THE TWO TABLES OF §3
+  - <thead>: Name, then one <th> per deployed environment, in promotion order. The same
+    columns in both tables. `local` is never a column.
+  - <tbody>: one <tr> per part. <th scope="row"> is the part's name exactly as the area's
+    D100 §3 writes it (the short name, never the project's); each <td> is the deployed
+    name in <code>, or the words `not deployed`, or a name followed by
+    <span class="unverified">unverified</span>.
+  - Never a row for several parts with a placeholder in its name.
+
+  §4 holds what differs per environment and never a name from §3. §5 and §6 are optional
+  and omitted entirely when the area has nothing to say there.
+-->
+<style>
+/* E100 components; tokens, chrome and tables come from _chrome.css. */
+.page { max-width: 1100px; }
+.page h3 { font-size: 0.98rem; font-weight: 700; margin: 1.6rem 0 0.4rem; color: #fff; }
+.page p { color: var(--text-dim); line-height: 1.6; margin-top: 0.6rem; max-width: 860px; }
+.page p code, .page li code { color: var(--cyan); font-size: 0.82rem; }
+.page ul { color: var(--text-dim); line-height: 1.6; margin: 0.6rem 0 0 1.2rem; max-width: 860px; }
+table.env tbody th { width: 14rem; }
+.meta { margin-top: 2rem; font-size: 0.76rem; color: var(--text-mute); font-family: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace; }
+</style>
+</head>
+<body>
+
+<!-- asimov-nav:start -->
+<nav class="top-nav"><span class="status-chip">Draft v0.1</span></nav>
+<!-- asimov-nav:end -->
+
+<main class="page">
+<header class="head">
+  <div class="kicker">E100 · Environments · {{Area}}</div>
+  <h1>{{Area}} environments</h1>
+  <p class="lede">{{One sentence: which environments the area is deployed to and what this page gives a reader.}}</p>
+</header>
+
+<h2 id="s2">2. Scope</h2>
+<p>{{What this document covers and what belongs to another area's E100.}} Deployed names are read from <code>{{infrastructure/}}</code>. What each name is: <a href="{{D100-<area>.html}}">{{Area}} architecture</a>.</p>
+
+<h2 id="s3">3. Names per environment</h2>
+
+<h3 id="s3-1">3.1 Components</h3>
+<table class="plain env">
+<thead><tr><th>Name</th><th>{{dev}}</th><th>{{test}}</th><th>{{prod}}</th></tr></thead>
+<tbody>
+  <tr><th scope="row">{{Api}}</th><td><code>{{product-dev-api}}</code></td><td><code>{{product-test-api}}</code></td><td><code>{{product-prod-api}}</code></td></tr>
+  <tr><th scope="row">{{Worker}}</th><td><code>{{product-dev-worker}}</code></td><td>not deployed</td><td><code>{{product-prod-worker}}</code><span class="unverified">unverified</span></td></tr>
+</tbody>
+</table>
+
+<h3 id="s3-2">3.2 Resources</h3>
+<table class="plain env">
+<thead><tr><th>Name</th><th>{{dev}}</th><th>{{test}}</th><th>{{prod}}</th></tr></thead>
+<tbody>
+  <tr><th scope="row">{{Database}}</th><td><code>{{product-dev-sql}}</code></td><td><code>{{product-test-sql}}</code></td><td><code>{{product-prod-sql}}</code></td></tr>
+</tbody>
+</table>
+
+<h2 id="s4">4. Per environment</h2>
+
+<h3 id="s4-1">4.1 local</h3>
+<p>{{What provisions it (the command of the D100's §5.1) and how it stands in for each kind of resource: an emulator, a container, a mock.}}</p>
+
+<h3 id="s4-2">4.2 {{dev}}</h3>
+<p>{{Only what differs: the resource group or subscription, the sizing, the data it holds, who may reach it.}}</p>
+
+<h2 id="s5">5. Identity per environment</h2>
+<p>{{Who is who in each environment: the sign-in tenant, the service identities, where secrets are read from. Omit the section when the area has none.}}</p>
+
+<h2 id="s6">6. How tests target each environment</h2>
+<p>{{Which tests run against which environment and how they reach it. Omit the section when no test runs against a deployed environment.}}</p>
+
+<h2 id="s7">7. References</h2>
+<ul>
+  <li><a href="{{D100-<area>.html}}">{{Area}} architecture</a>: what each name is</li>
+  <li>{{The landscape E100 with the naming rules, when the project has one}}</li>
+  <li><code>{{infrastructure/}}</code>: the source of every deployed name</li>
+</ul>
+
+<p class="meta">E100 · {{Area}} · {{Repo}} · {{Draft v0.1}} · {{YYYY-MM-DD}}</p>
+</main>
+
+<footer class="site-footer">
+  <div><span class="mono">documentation/</span> · {{Repo}} · <a href="index.html">Home</a></div>
+</footer>
+
+</body>
+</html>

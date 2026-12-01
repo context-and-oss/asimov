@@ -4,7 +4,6 @@
    Written by artifact-site-authoring (scripts/site.ps1) to documentation/_chrome.css,
    a verbatim copy of this file; the site owns it. Linked by:
      - documentation/index.html and every page under documentation/_site/
-     - documents rendered from markdown (under _site/doc/)
      - project/*.html (as ../documentation/_chrome.css)
    A hand-written document with its own <style> (a D101) does not link it; the
    nav block the site writes into such a page carries the sub-nav rules inline.
@@ -355,6 +354,7 @@ table.plain td.where.here { color: var(--green); }
 table.plain .unset { color: var(--text-mute); font-style: italic; font-weight: 400; }
 table.plain .this { font-family: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--green); background: #66bb6a15; border: 1px solid #66bb6a44; padding: 0.1rem 0.4rem; border-radius: 999px; margin-left: 0.4rem; vertical-align: middle; }
 table.plain tr.here th { border-left: 3px solid var(--cyan); }
+table.plain .unverified { font-family: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--amber); margin-left: 0.4rem; }
 
 .figure { margin-top: 1.6rem; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 0.6rem; }
 .figure img { width: 100%; height: auto; display: block; border-radius: 8px; }

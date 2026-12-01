@@ -35,7 +35,7 @@ The status chip carries `Draft` → `Approved`, the owner named in §1's call, w
 |---|---|
 | **D100** | What are the parts, how do they talk, how does the product start, where does each part live, what was decided? One per area |
 | D101 | What feature, with what scope, what rules, what verifiable outcomes? Names D100 parts and decisions; never restates them |
-| E100 | The environments the product is deployed to, by name, with their addresses and rules. The D100's §5.2 names them and points here |
+| E100 | What each part is called in each environment it is deployed to. Its rows are keyed by the part names of §3, spelled as here; the D100's §5.2 names the environments and points there |
 | Conventions | How code is written in each stack. The D100 says which stacks; the conventions say how |
 | Plan (S101 + S102) | In what order, by whom, with what check. Its Foundation realises §5 and §6 for a part that does not exist |
 
@@ -59,10 +59,10 @@ The status chip carries `Draft` → `Approved`, the owner named in §1's call, w
 ## 4. Required content
 
 - **§2 Context.** Every system outside the product that a part calls or is called by, every kind of person that uses it, and the boundary: which calls leave the product and which never do. A context diagram in the C4 notation when the product has more than one outside party.
-- **§3 Parts.** One row per unit that runs or deploys on its own: its name (stable; the id a D101 and a plan trace to), what it owns in one sentence, the stack it is built in. Never a component, a namespace or a class.
+- **§3 Parts.** One row per unit that runs or deploys on its own: its name (stable; the id a D101, a plan and the area's E100 trace to), what it owns in one sentence, the stack it is built in. Never a component, a namespace or a class. The name is the short one people say (`C2DApi`, `Portal`), never the project's or the namespace's full name; the project that builds it is §6's root.
 - **§4 Connections.** One row per pair of parts that talk: from, to, protocol, why. *none* for a one-part product.
 - **§5.1 Locally.** The one command or the one IDE action that starts every part from a clean clone, in a code span; the prerequisites a developer installs once, each with the command that checks it. A sentence that describes the start without naming it fails check D3.
-- **§5.2 Environments.** The deployed environments by name, each with what runs where in one line and the E100 that holds the detail, or *none yet* for a product not deployed.
+- **§5.2 Environments.** The deployed environments by name, each with what runs where in one line and the E100 that holds the detail, or *none yet* for a product not deployed. No deployed name stands here: the E100 holds them, one row per part of §3.
 - **§6 Layout.** The solution or workspace file at the root; per part its root folder and its test project or folder. The Foundation scaffolds exactly this.
 - **§7 Constraints.** Each with its source. *none* when nothing is imposed.
 - **§8 Decisions.** `AD<n>`, a title, then context, decision, consequences and status (`accepted`, `superseded by AD<m>`). A decision is never edited: a change is a new record. The first decision of a greenfield product is normally the stacks and the layout.
@@ -71,6 +71,7 @@ The status chip carries `Draft` → `Approved`, the owner named in §1's call, w
 
 ## 5. Quality rules
 
+- **One name per part, everywhere.** The §3 name is what the E100's rows, a D101 and a plan use for the part. A part known by a project name in one document and a nickname in another has two names, and a rename then shows in only one of them.
 - **Container altitude.** A part is something that starts, deploys or stores on its own. If two things always start together and share a process, they are one part.
 - **What is true, not what is planned.** A D100 describes the product as it runs today; a part that does not exist yet is marked `planned` in its row and the Foundation that realises it removes the mark.
 - **Run is testable.** The §5.1 line is the Foundation's checkpoint and the first thing a reviewer tries.
@@ -91,6 +92,7 @@ Run by the authoring file's preview before a write, and by a reviewer. One row e
 | D6 | §4 and §7 are each a table or an explicit *none*. |
 | D7 | Every §8 record has `AD<n>` in an `ad-id` span, a context, a decision, consequences and a status; numbers are unique and never reused. |
 | D8 | Every D101 in `documentation/features/` that names a part names one §3 has (by `part-id`), and every `AD<n>` a D101 cites exists in §8. |
+| D9 | Every part name in §3 is a short name, not a project's or a namespace's full name; and where the area has an E100, every name in its §3 tables is a §3 part or a §2 outside system spelled as here, and every part not marked `planned` has a row there. |
 
 ## 7. Placement and naming
 

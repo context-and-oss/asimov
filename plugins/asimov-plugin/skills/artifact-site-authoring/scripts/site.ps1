@@ -14,7 +14,6 @@
     documentation/_chrome.css           a verbatim copy of the plugin's chrome
     documentation/_site/<section>.html  one overview page per section of the taxonomy
     documentation/_site/<section>-<group>.html   one page per group
-    documentation/_site/doc/<path>.html  one rendering per markdown document (PowerShell 7)
     the nav block between <!-- asimov-nav:start --> and <!-- asimov-nav:end --> in every
       authored HTML document the site indexes and in every page under project/
 
@@ -25,9 +24,10 @@
   it comes to be. The areas come from project/info.html when the repo has one; without it the
   site groups by nothing and says so on the front page.
 
-  Written for Windows PowerShell 5.1 and PowerShell 7 alike; pure ASCII on purpose. Markdown
-  is rendered only on PowerShell 7 (ConvertFrom-Markdown); on 5.1 the cards link the .md and
-  the report says how many were left unrendered.
+  A document is never copied or rendered: a card links the file itself, whatever its format.
+  documentation/conventions/ is not part of the site; it is the build agents' reading.
+
+  Written for Windows PowerShell 5.1 and PowerShell 7 alike; pure ASCII on purpose.
 
 .PARAMETER Root
   The documentation folder. Defaults to ./documentation.
@@ -45,7 +45,8 @@
 
 .OUTPUTS
   One report on stdout: pages written and unchanged, documents indexed per section,
-  markdown rendered or left, files that fit no section, whether project info was found.
+  environment documents without their tables, names an environment document and its
+  architecture do not share, files that fit no section, whether project info was found.
   Exit codes: 0 done; 1 (-Check) the site is out of date; 2 an input could not be read.
 
 .EXAMPLE
@@ -68,7 +69,6 @@ try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } c
 
 if (-not $PluginRoot) { $PluginRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) }
 $TemplateDir = Join-Path $PluginRoot 'artifacts/documentation/site'
-$CanRenderMarkdown = ($PSVersionTable.PSVersion.Major -ge 7)
 
 # ---------------------------------------------------------------------------------------------
 # Files and text
@@ -89,7 +89,9 @@ function Rel([string]$base, [string]$path) {
 function Esc([string]$t) { if ($null -eq $t) { return '' }; return $t.Replace('&', '&amp;').Replace('<', '&lt;').Replace('>', '&gt;') }
 function Attr([string]$t) { return (Esc $t).Replace('"', '&quot;') }
 function Strip-Tags([string]$h) { if ($null -eq $h) { return '' }; $t = [regex]::Replace($h, '<[^>]+>', ' '); $t = [regex]::Replace($t, '[ 	]+', ' '); return (Unesc $t).Trim() }
-function Clean-Title([string]$t) { return ([regex]::Replace($t, '^[A-Z]\d{3}\s*[-–—:]\s*', '')).Trim() }
+# a leading family code and its separator: a hyphen, an en dash, an em dash or a colon (the dashes by code point, to keep this file ASCII)
+$TitleCode = '^[A-Z]\d{3}\s*[-' + [char]0x2013 + [char]0x2014 + ':]\s*'
+function Clean-Title([string]$t) { return ([regex]::Replace($t, $TitleCode, '')).Trim() }
 function First-Sentence([string]$t) { $m = [regex]::Match($t, '^(.*?[.!?])(\s|$)'); if ($m.Success) { return $m.Groups[1].Value }; return $t }
 function Unesc([string]$t) { return $t.Replace('&amp;', '&').Replace('&lt;', '<').Replace('&gt;', '>').Replace('&quot;', '"').Replace('&#39;', "'") }
 function Squash([string]$t) { return ([regex]::Replace($t, '\s+', ' ')).Trim() }
@@ -130,13 +132,12 @@ function Strip-Leading-Comment([string]$tpl) {
 $NavTpl = Get-Block (Norm (Read-Text (Join-Path $TemplateDir 'nav-template.html'))) 'block'
 $HomeTpl = Strip-Leading-Comment (Norm (Read-Text (Join-Path $TemplateDir 'home-template.html')))
 $SectionTplAll = Norm (Read-Text (Join-Path $TemplateDir 'section-template.html'))
-$DocTpl = Strip-Leading-Comment (Norm (Read-Text (Join-Path $TemplateDir 'document-template.html')))
 $Chrome = Norm (Read-Text (Join-Path $TemplateDir '_chrome.css'))
 
 # the section template carries its page and its blocks after </html>
 $SectionPage = Strip-Leading-Comment ($SectionTplAll.Substring(0, $SectionTplAll.IndexOf('</html>') + 7)) + "`n"
 $B = @{}
-foreach ($n in 'figure', 'grid', 'card', 'group-head', 'empty', 'note', 'table', 'row') { $B[$n] = Get-Block $SectionTplAll $n }
+foreach ($n in 'figure', 'grid', 'card', 'empty', 'note', 'table', 'row') { $B[$n] = Get-Block $SectionTplAll $n }
 
 # ---------------------------------------------------------------------------------------------
 # Where things are
@@ -188,7 +189,7 @@ $AreasHere = @($Areas | Where-Object { $_.here })
 # Inventory: every document under documentation/, one entry per document (an .md with an .html
 # sibling is one document, the .html)
 # ---------------------------------------------------------------------------------------------
-$Exclude = '^(_site/|index\.html$|_chrome\.css$|_|README\.md$|specs/|decks/)|/images/|/mockups/|/_raw/|\.review\.md$|\.generated\.html$|/_'
+$Exclude = '^(_site/|index\.html$|_chrome\.css$|_|README\.md$|specs/|decks/|conventions/)|/images/|/mockups/|/_raw/|\.review\.md$|\.generated\.html$|/_'
 $Exts = @('.html', '.md', '.png', '.pdf', '.yaml', '.yml', '.json', '.svg')
 $Files = @{}
 Get-ChildItem -LiteralPath $Root -Recurse -File | ForEach-Object {
@@ -275,7 +276,7 @@ function Get-Meta([string]$rel) {
 $SectionOrder = @('architecture', 'environments', 'features', 'testing', 'project', 'reference')
 $SectionLabel = @{ architecture = 'Architecture'; environments = 'Environments'; features = 'Features'; testing = 'Testing'; project = 'Project'; reference = 'Reference' }
 $SectionLede = @{
-  architecture = 'How it is built: the landscape across the project, then each area this repository holds, and the conventions for writing its code.'
+  architecture = 'How it is built: the landscape across the project, then each area this repository holds.'
   environments = 'What is deployed where: one table per area, dev, test and prod side by side.'
   features     = 'One design per feature, by the area it changes. Phase and status on every card.'
   testing      = 'The test strategy across the project and the test plan per area.'
@@ -283,7 +284,7 @@ $SectionLede = @{
   reference    = 'Analyses, research and external material that informed the designs.'
 }
 $SectionWhat = @{
-  architecture = 'How each area is built, and the conventions for writing its code.'
+  architecture = 'How each area is built.'
   environments = 'What is deployed in dev, test and prod, and what it is called there.'
   features     = 'One design per feature, with phase and status.'
   testing      = 'The shared test strategy and this repository''s test plan.'
@@ -291,7 +292,7 @@ $SectionWhat = @{
   reference    = 'Analyses, research and contracts other parties own.'
 }
 $SectionEmptyWhat = @{
-  architecture = 'The architecture documents belong here: the landscape of the project (D100) and one document per area this repository holds, with the conventions for writing its code.'
+  architecture = 'The architecture documents belong here: the landscape of the project (D100) and one document per area this repository holds.'
   environments = 'The environment documents belong here: one per area (E100), each with its table of what is deployed in dev, test and prod and what it is called.'
   features     = 'The feature designs belong here: one D101 per feature, grouped by the area it changes, each carrying its phase and status.'
   testing      = 'The test documents belong here: the strategy across the project (T100) and the test plan of each area this repository holds (T101).'
@@ -299,8 +300,8 @@ $SectionEmptyWhat = @{
   reference    = 'The material behind the designs belongs here: analyses (documentation/analysis/), research notes (documentation/reference/) and the contracts other parties own (a folder per party under reference/).'
 }
 $SectionEmptyHow = @{
-  architecture = 'Write documentation/D100-&lt;area&gt;.html for an area (/asimov-design writes it), and D100-&lt;Project&gt;-architecture.html for the landscape; conventions go under documentation/conventions/&lt;stack&gt;/. The site picks them up on its next run.'
-  environments = 'Write documentation/E100-&lt;Project&gt;-&lt;Area&gt;-environments.html with a section 3 of Name | dev | test | prod tables; the site renders the tables here on its next run.'
+  architecture = 'Write documentation/D100-&lt;area&gt;.html for an area (/asimov-design writes it), and D100-&lt;Project&gt;-architecture.html for the landscape. The site picks them up on its next run.'
+  environments = 'Write documentation/E100-&lt;area&gt;.html (/asimov-design environments writes it from the infrastructure code), its section 3 the tables of Name and one column per environment; the site shows the tables here on its next run.'
   features     = 'Design a feature with /asimov-design; it lands at documentation/features/D101-&lt;slug&gt;.html and appears here on the site''s next run.'
   testing      = 'Write documentation/T100-&lt;Project&gt;-test-strategy.html and documentation/T101-&lt;Area&gt;-test-plan.html; the site lists them here on its next run.'
   project      = 'Write the project info with /asimov-project project info; a release is one page under documentation/releases/. Both appear here on the site''s next run.'
@@ -308,7 +309,7 @@ $SectionEmptyHow = @{
 }
 
 # ---------------------------------------------------------------------------------------------
-# Build the site model: sections -> children (doc | group | envtable | groups)
+# Build the site model: sections -> children (doc | group | envtable)
 # ---------------------------------------------------------------------------------------------
 function Doc-Item([string]$rel, [string]$type, [string]$label) {
   $m = Get-Meta $rel
@@ -318,7 +319,6 @@ function Doc-Item([string]$rel, [string]$type, [string]$label) {
 function Type-Of([string]$rel) {
   $f = Family $rel; if ($f) { return $f }
   $ext = [System.IO.Path]::GetExtension($rel).ToLowerInvariant()
-  if ($rel -like 'conventions/*') { if ($rel -like '*/README.md') { return 'Index' }; return 'Convention' }
   if ($rel -like 'releases/*') { return 'Release' }
   if ($rel -like 'analysis/*') { if ($ext -eq '.md') { return 'Note' }; return 'Analysis' }
   if ($rel -like 'reference/*') { if ($ext -in '.yaml', '.yml', '.json') { return 'Contract' }; return 'Reference' }
@@ -356,23 +356,6 @@ $diagrams = @($RootDocs | Where-Object { $_ -match '\.(png|svg)$' })
 if ($diagrams.Count -gt 0) {
   $items = @($diagrams | ForEach-Object { Take $_; Doc-Item $_ (Type-Of $_) '' })
   [void]$Sections.architecture.Add([ordered]@{ kind = 'group'; slug = 'diagrams'; label = 'Code structure'; desc = 'The drawings: how the code is layered and how the projects compose.'; items = $items })
-}
-$convDirs = @()
-$convRoot = Join-Path $Root 'conventions'
-if (Test-Path -LiteralPath $convRoot) { $convDirs = @(Get-ChildItem -LiteralPath $convRoot -Directory | ForEach-Object { $_.Name }); $convDirs = Sort-Ordinal $convDirs }
-if ($convDirs.Count -gt 0 -or ($Docs.Keys | Where-Object { $_ -like 'conventions/*' })) {
-  $groups = New-Object System.Collections.ArrayList
-  foreach ($stack in $convDirs) {
-    $files = Sort-Ordinal @($Docs.Keys | Where-Object { $_ -like "conventions/$stack/*" })
-    $readme = @($files | Where-Object { $_ -like '*/README.md' }); $rest = @($files | Where-Object { $_ -notlike '*/README.md' })
-    $items = @()
-    foreach ($f in @($readme + $rest)) { Take $f; $items += (Doc-Item $f (Type-Of $f) '') }
-    $label = $stack; if ($stack -eq 'dotnet') { $label = '.NET' } elseif ($stack.Length -le 3) { $label = $stack.ToUpperInvariant() } else { $label = $stack.Substring(0, 1).ToUpperInvariant() + $stack.Substring(1) }
-    $desc = ''; if ($readme.Count -gt 0) { $desc = (Get-Meta $readme[0]).desc }
-    [void]$groups.Add([ordered]@{ label = $label; id = $stack; desc = $desc; items = $items })
-  }
-  foreach ($f in @($Docs.Keys | Where-Object { $_ -like 'conventions/*' -and -not $Used.ContainsKey($_) })) { Take $f }  # conventions/README.md: the index, not a card
-  [void]$Sections.architecture.Add([ordered]@{ kind = 'groups'; slug = 'conventions'; label = 'Conventions'; desc = 'How we write code, per stack. The build agents load each stack''s read-list at run-time.'; groups = @($groups) })
 }
 
 # --- environments
@@ -458,13 +441,9 @@ if ($external.Count -gt 0) {
 $Uncategorised = Sort-Ordinal @($Docs.Keys | Where-Object { -not $Used.ContainsKey($_) })
 
 # ---------------------------------------------------------------------------------------------
-# Where a document is shown: the rendering of a markdown document, or the document itself
+# Where a document is shown: the document itself, whatever its format
 # ---------------------------------------------------------------------------------------------
-function Render-Path([string]$rel) { return ('_site/doc/' + $rel.Substring(0, $rel.Length - 3) + '.html') }
-function Shown-Href([hashtable]$item) {
-  if ($item.ext -eq '.md' -and $CanRenderMarkdown) { return (Render-Path $item.rel) }
-  return $item.href
-}
+function Shown-Href([hashtable]$item) { return $item.href }
 function Child-Href([string]$section, [hashtable]$child) {
   if ($child.kind -eq 'doc') { return (Shown-Href $child) }
   return "_site/$section-$($child.slug).html"
@@ -476,7 +455,6 @@ foreach ($s in $SectionOrder) {
     if ($c.kind -eq 'doc') { $Placement[$c.rel] = @{ section = $s; child = $c.slug } }
     elseif ($c.kind -eq 'envtable') { $Placement[$c.rel] = @{ section = $s; child = $c.slug } }
     elseif ($c.kind -eq 'group') { foreach ($i in $c.items) { $Placement[$i.rel] = @{ section = $s; child = $c.slug } } }
-    elseif ($c.kind -eq 'groups') { foreach ($g in $c.groups) { foreach ($i in $g.items) { $Placement[$i.rel] = @{ section = $s; child = $c.slug } } } }
   }
 }
 
@@ -522,7 +500,7 @@ function Card([hashtable]$item, [string]$prefix) {
   $href = Shown-Href $item
   $fmt = ''
   $ext = $item.ext.TrimStart('.')
-  $isPage = ($ext -eq 'html') -or ($ext -eq 'md' -and $CanRenderMarkdown)
+  $isPage = ($ext -eq 'html')
   if (-not $isPage) { $fmt = Fill (Get-Block $c 'fmt') @{ FMT = $ext } }
   $c = Set-Block $c 'fmt' $fmt
   if ($item.chips) { $c = Set-Block $c 'chips' (Fill (Get-Block $c 'chips') @{ CHIPS = ($item.chips -replace 'phase-chip', 'chip' -replace 'status-chip', 'chip draft' -replace 'chip full', 'chip full' -replace 'chip business', 'chip business') }) } else { $c = Drop-Block $c 'chips' }
@@ -535,8 +513,7 @@ function Chip-Classes([string]$chips) {
   return $out
 }
 function Group-Card([string]$section, [hashtable]$child, [string]$prefix) {
-  $n = 0
-  if ($child.kind -eq 'groups') { foreach ($g in $child.groups) { $n += @($g.items).Count } } else { $n = @($child.items).Count }
+  $n = @($child.items).Count
   $item = [ordered]@{ href = (Child-Href $section $child); type = 'Group'; title = $child.label; desc = $child.desc; chips = ''; ext = '.html' }
   $c = Set-Block $B['card'] 'fmt' (Fill (Get-Block $B['card'] 'fmt') @{ FMT = "$n doc" + $(if ($n -ne 1) { 's' } else { '' }) })
   $c = Drop-Block $c 'chips'
@@ -558,6 +535,25 @@ function Md-Table([string]$block) {
   }
   return @{ header = $header; cols = $cols; rows = $rows; cells = @($cells) }
 }
+# what the environments pages found: documents without the section-3 tables, and names the
+# area's architecture does not carry (compared only when the D100 marks its parts with part-id)
+$EnvNoTables = New-Object System.Collections.ArrayList
+$EnvNameGaps = New-Object System.Collections.ArrayList
+function Check-Env-Names([hashtable]$child, $names) {
+  if (-not $child.arch -or -not $child.arch.EndsWith('.html')) { return }
+  $h = Norm (Read-Text $Docs[$child.arch])
+  $parts = @([regex]::Matches($h, '(?s)<span class="part-id">(.*?)</span>') | ForEach-Object { Strip-Tags $_.Groups[1].Value } | Where-Object { $_ -and $_ -notmatch '^\{\{' })
+  if ($parts.Count -eq 0) { return }
+  $known = @{}; foreach ($p in $parts) { $known[$p] = $true }
+  $seen = @{}; foreach ($n in $names) { if ($n) { $seen[$n] = $true } }
+  # an outside system (the D100's context) may stand in the tables too: any name the D100's text carries passes
+  $text = Strip-Tags $h
+  $onlyEnv = @($seen.Keys | Where-Object { -not $known.ContainsKey($_) -and $text.IndexOf($_, [System.StringComparison]::Ordinal) -lt 0 })
+  $planned = @{}; foreach ($m in [regex]::Matches($h, '<span class="part-id">([^<]*)</span>\s*<span class="tag new">planned</span>')) { $planned[(Strip-Tags $m.Groups[1].Value)] = $true }
+  $onlyArch = @($parts | Where-Object { -not $seen.ContainsKey($_) -and -not $planned.ContainsKey($_) })
+  if ($onlyEnv.Count -gt 0) { [void]$EnvNameGaps.Add("$($child.rel): not in $($child.arch): $((Sort-Ordinal $onlyEnv) -join ', ')") }
+  if ($onlyArch.Count -gt 0) { [void]$EnvNameGaps.Add("$($child.arch): no row in $($child.rel): $((Sort-Ordinal $onlyArch) -join ', ')") }
+}
 function Env-Tables([hashtable]$child, [string]$prefix) {
   # the section-3 tables of an E100: <h3>3.x Heading</h3><table> (html) or ### 3.x Heading + pipe table (md)
   $rel = $child.rel; $path = $Docs[$rel]
@@ -565,58 +561,44 @@ function Env-Tables([hashtable]$child, [string]$prefix) {
   $out = ''
   $archLink = ''; if ($child.arch) { $archLink = " What each name is: <a href=`"$prefix$(Shown-Href (Doc-Item $child.arch 'D100' ''))`">$(Esc $child.label) architecture</a>." }
   $out += (Fill $B['note'] @{ TEXT = "Names as deployed, read from the <a href=`"$prefix$(Shown-Href (Doc-Item $rel 'E100' ''))`">environment document</a>.$archLink" })
+  $found = $false; $names = New-Object System.Collections.ArrayList
   if ($rel.EndsWith('.html')) {
-    foreach ($m in [regex]::Matches($text, '(?s)<h3[^>]*>\s*3\.\d+\s+(.+?)</h3>\s*<table>(.*?)</table>')) {
+    foreach ($m in [regex]::Matches($text, '(?s)<h3[^>]*>\s*3\.\d+\s+(.+?)</h3>\s*<table[^>]*>(.*?)</table>')) {
       $heading = Strip-Tags $m.Groups[1].Value
-      $cols = @([regex]::Matches($m.Groups[2].Value, '(?s)<th[^>]*>(.*?)</th>') | ForEach-Object { '<th>' + $_.Groups[1].Value.Trim() + '</th>' })
+      # the column heads are the thead's; the body's first cell (a th or a td) is the name
+      $head = $m.Groups[2].Value; $bodyHtml = $m.Groups[2].Value
+      $th = [regex]::Match($m.Groups[2].Value, '(?s)<thead[^>]*>(.*?)</thead>(.*)')
+      if ($th.Success) { $head = $th.Groups[1].Value; $bodyHtml = $th.Groups[2].Value }
+      $cols = @([regex]::Matches($head, '(?s)<th[^>]*>(.*?)</th>') | ForEach-Object { '<th>' + $_.Groups[1].Value.Trim() + '</th>' })
       $rows = ''
-      foreach ($tr in [regex]::Matches($m.Groups[2].Value, '(?s)<tr>(.*?)</tr>')) {
-        $cells = @([regex]::Matches($tr.Groups[1].Value, '(?s)<td>(.*?)</td>') | ForEach-Object { $_.Groups[1].Value.Trim() })
+      foreach ($tr in [regex]::Matches($bodyHtml, '(?s)<tr[^>]*>(.*?)</tr>')) {
+        $cells = @([regex]::Matches($tr.Groups[1].Value, '(?s)<t[hd][^>]*>(.*?)</t[hd]>') | ForEach-Object { $_.Groups[1].Value.Trim() })
         if ($cells.Count -lt 2) { continue }
+        if (-not $th.Success -and $tr.Groups[1].Value -notmatch '<td') { continue }  # a head row in a table with no thead
         $tds = ''; foreach ($cell in $cells[1..($cells.Count - 1)]) { $tds += "<td>$cell</td>" }
-        $rows += (Fill $B['row'] @{ NAME = $cells[0]; CELLS = $tds })
+        $rows += (Fill $B['row'] @{ NAME = $cells[0]; CELLS = $tds }); [void]$names.Add((Strip-Tags $cells[0]))
       }
-      if ($rows) { $out += (Fill $B['table'] @{ HEADING = (Esc $heading); COLUMNS = ($cols -join ''); ROWS = $rows.TrimEnd("`n") }) }
+      if ($rows -and $cols.Count -ge 2) { $found = $true; $out += (Fill $B['table'] @{ HEADING = (Esc $heading); COLUMNS = ($cols -join ''); ROWS = $rows.TrimEnd("`n") }) }
     }
   } else {
-    $found = $false
     # (a) section 3 with one table per heading: ### 3.x Heading, then Name | dev | test | prod
     foreach ($m in [regex]::Matches($text, '(?ms)^### 3\.\d+ (.+?)$\n(.*?)(?=^### |^## |\z)')) {
       $t = Md-Table $m.Groups[2].Value
-      if ($t.rows.Length -gt 0 -and $t.cols.Count -ge 3) { $found = $true; $out += (Fill $B['table'] @{ HEADING = (Esc $m.Groups[1].Value.Trim()); COLUMNS = ($t.cols -join ''); ROWS = $t.rows.TrimEnd("`n") }) }
+      if ($t.rows.Length -gt 0 -and $t.cols.Count -ge 3) { $found = $true; foreach ($r in $t.cells) { [void]$names.Add((Strip-Tags (Inline-Md $r[0]))) }; $out += (Fill $B['table'] @{ HEADING = (Esc $m.Groups[1].Value.Trim()); COLUMNS = ($t.cols -join ''); ROWS = $t.rows.TrimEnd("`n") }) }
     }
     # (b) section 3 holding one table of Name | dev | test | prod directly
     if (-not $found) {
       $m = [regex]::Match($text, '(?ms)^## 3\.[^\n]*\n(.*?)(?=^## |\z)')
       if ($m.Success) {
         $t = Md-Table $m.Groups[1].Value
-        if ($t.rows.Length -gt 0 -and $t.header.Count -ge 4 -and @($t.header[1..3] | Where-Object { $_ -match '(?i)^(local|dev|test|prod|stage|staging|uat|acc)' }).Count -ge 2) { $found = $true; $out += (Fill $B['table'] @{ HEADING = 'Components'; COLUMNS = ($t.cols -join ''); ROWS = $t.rows.TrimEnd("`n") }) }
+        if ($t.rows.Length -gt 0 -and $t.header.Count -ge 4 -and @($t.header[1..3] | Where-Object { $_ -match '(?i)^(local|dev|test|prod|stage|staging|uat|acc)' }).Count -ge 2) { $found = $true; foreach ($r in $t.cells) { [void]$names.Add((Strip-Tags (Inline-Md $r[0]))) }; $out += (Fill $B['table'] @{ HEADING = 'Components'; COLUMNS = ($t.cols -join ''); ROWS = $t.rows.TrimEnd("`n") }) }
       }
     }
-    # (c) one table per environment (### 4.x `env`, Component | Name), pivoted into Name | env ...
-    if (-not $found) {
-      $envs = New-Object System.Collections.ArrayList; $byName = [ordered]@{}
-      foreach ($m in [regex]::Matches($text, '(?ms)^### \d+\.\d+ `?([a-z]+)`?[^\n]*\n(.*?)(?=^### |^## |\z)')) {
-        $env = $m.Groups[1].Value
-        if ($env -eq 'local') { continue }
-        $t = Md-Table $m.Groups[2].Value
-        if ($t.cells.Count -eq 0) { continue }
-        [void]$envs.Add($env)
-        foreach ($row in $t.cells) { if ($row.Count -lt 2) { continue }; if (-not $byName.Contains($row[0])) { $byName[$row[0]] = @{} }; $byName[$row[0]][$env] = $row[1] }
-      }
-      if ($envs.Count -gt 0) {
-        $found = $true
-        $cols = @('<th>Name</th>') + @($envs | ForEach-Object { '<th>' + (Esc $_) + '</th>' })
-        $rows = ''
-        foreach ($name in $byName.Keys) {
-          $tds = ''; foreach ($e in $envs) { $v = $byName[$name][$e]; if ($null -eq $v) { $v = '-' }; $tds += '<td>' + (Inline-Md $v) + '</td>' }
-          $rows += (Fill $B['row'] @{ NAME = (Inline-Md $name); CELLS = $tds })
-        }
-        $out += (Fill $B['table'] @{ HEADING = 'Components'; COLUMNS = ($cols -join ''); ROWS = $rows.TrimEnd("`n") })
-      }
-    }
-    if (-not $found) { $out += (Fill $B['note'] @{ TEXT = 'The environment document has no table of deployed names per environment (section 3 as Name | dev | test | prod, or one table per environment in section 4); open the document itself.' }) }
   }
+  if (-not $found) {
+    [void]$EnvNoTables.Add($rel)
+    $out += (Fill $B['note'] @{ TEXT = 'The environment document has no table of deployed names per environment in its section 3 (Name, then one column per environment); open the document itself.' })
+  } else { Check-Env-Names $child $names }
   return $out
 }
 function Empty-Body([string]$section) { return (Fill $B['empty'] @{ WHAT = $SectionEmptyWhat[$section]; HOW = $SectionEmptyHow[$section] }) }
@@ -655,12 +637,6 @@ function Group-Page([string]$section, [hashtable]$child) {
   $intro = ''; $body = ''
   if ($child.kind -eq 'envtable') {
     $intro = Env-Tables $child $prefix
-  } elseif ($child.kind -eq 'groups') {
-    foreach ($g in $child.groups) {
-      $cards = ''; foreach ($i in $g.items) { $cards += (Card ([hashtable]$i) $prefix) }
-      $body += (Fill $B['group-head'] @{ ID = (Attr $g.id); LABEL = (Esc $g.label); DESC = (Esc $g.desc) })
-      if ($cards) { $body += (Fill $B['grid'] @{ CARDS = $cards.TrimEnd("`n") }) }
-    }
   } else {
     $cards = ''; foreach ($i in $child.items) { $cards += (Card ([hashtable]$i) $prefix) }
     if ($cards) { $body = Fill $B['grid'] @{ CARDS = $cards.TrimEnd("`n") } } else { $body = Empty-Body $section }
@@ -697,7 +673,7 @@ function Home-Page() {
       $rows += (Fill $rowTpl @{ 'ROW-CLASS' = $rowClass; 'AREA-HTML' = $nameHtml; WHAT = $what; 'WHERE-CLASS' = $whereClass; WHERE = (Esc $where) })
     }
     $areasBlock = Set-Block (Get-Block $tpl 'areas') 'area-row' $rows
-    $landscapeLink = ''; if ($Landscape) { $landscapeLink = " · <a href=`"$(Shown-Href (Doc-Item $Landscape 'D100' ''))`">How the areas fit together</a>" }
+    $landscapeLink = ''; if ($Landscape) { $landscapeLink = " $([char]0x00B7) <a href=`"$(Shown-Href (Doc-Item $Landscape 'D100' ''))`">How the areas fit together</a>" }
     $areasBlock = Fill $areasBlock @{ 'LANDSCAPE-LINK' = $landscapeLink }
     $tpl = Set-Block $tpl 'areas' $areasBlock
     $tpl = Drop-Block $tpl 'no-areas'
@@ -713,50 +689,6 @@ function Home-Page() {
   if ($readme) { $rows += (Fill $rowTpl @{ HREF = ('../' + $readme.Name); LABEL = 'Readme'; WHAT = 'The repository''s readme: how to build, run and test locally.' }) }
   $tpl = Set-Block $tpl 'section-row' $rows
   return (Fill $tpl @{ NAV = (New-Nav 'home' '' '' ''); 'PROJECT-NAME' = (Esc $projectName); TITLE = (Esc $title); LEDE = $lede; 'REPO-NAME' = (Esc $Repo) })
-}
-
-# ---------------------------------------------------------------------------------------------
-# Markdown documents, rendered (PowerShell 7)
-# ---------------------------------------------------------------------------------------------
-function Render-Markdown([string]$rel) {
-  $path = $Docs[$rel]
-  $md = Norm (Read-Text $path)
-  $out = Render-Path $rel
-  $prefix = Prefix-Of $out
-  $docDir = Split-Path -Parent $rel; if ($docDir) { $docDir = ($docDir -replace '\\', '/') + '/' } else { $docDir = '' }
-  # links: a sibling .md the site renders -> its rendering; other relative links -> back to the document's folder
-  $md = [regex]::Replace($md, '\]\(([^)\s]+)(\s+"[^"]*")?\)', {
-    param($m)
-    $href = $m.Groups[1].Value; $titlePart = $m.Groups[2].Value
-    if ($href -match '^(https?:|mailto:|#|/)') { return $m.Value }
-    $frag = ''; $i = $href.IndexOf('#'); if ($i -ge 0) { $frag = $href.Substring($i); $href = $href.Substring(0, $i) }
-    if (-not $href) { return $m.Value }
-    # relative to documentation/ again, ../ kept for a target above it; another drive stays as written
-    $full = [System.IO.Path]::GetFullPath((Join-Path (Join-Path $Root $docDir) $href))
-    $targetRel = [System.IO.Path]::GetRelativePath($Root, $full) -replace '\\', '/'
-    if ([System.IO.Path]::IsPathRooted($targetRel)) { return $m.Value }
-    $shown = $null
-    if ($targetRel.EndsWith('.md')) {
-      $html = $targetRel.Substring(0, $targetRel.Length - 3) + '.html'
-      # rendered only when placed in a section, the same test the renderer below uses
-      if ($Docs.ContainsKey($html)) { $shown = $html } elseif ($Placement.ContainsKey($targetRel)) { $shown = Render-Path $targetRel } else { $shown = $targetRel }
-    } else { $shown = $targetRel }
-    return '](' + $prefix + $shown + $frag + $titlePart + ')'
-  })
-  $md = [regex]::Replace($md, '!\]\(', '](')  # (no-op guard)
-  $html = (ConvertFrom-Markdown -InputObject $md).Html
-  # images that were relative are now prefixed like links; nothing else to do
-  $title = ''
-  $m = [regex]::Match($html, '(?s)<h1[^>]*>(.*?)</h1>\s*')
-  if ($m.Success) { $title = Strip-Tags $m.Groups[1].Value; $html = $html.Remove($m.Index, $m.Length) } else { $title = (Get-Meta $rel).title }
-  $toc = ''
-  $tocTpl = Get-Block $DocTpl 'toc-item'
-  foreach ($h2 in [regex]::Matches($html, '(?s)<h2 id="([^"]+)">(.*?)</h2>')) { $toc += (Fill $tocTpl @{ ID = $h2.Groups[1].Value; TEXT = (Esc (Strip-Tags $h2.Groups[2].Value)) }) }
-  $page = Set-Block $DocTpl 'toc-item' $toc
-  $pl = $Placement[$rel]
-  $section = 'reference'; $childSlug = ''; $childLabel = ''
-  if ($pl) { $section = $pl.section; $childSlug = $pl.child; $c = $Sections[$section] | Where-Object { $_.slug -eq $childSlug } | Select-Object -First 1; if ($c) { $childLabel = $c.label } }
-  return @{ path = $out; html = (Fill $page @{ NAV = (New-Nav $section $childSlug $prefix ''); TITLE = (Esc $title); KIND = (Type-Of $rel); SOURCE = (Esc $rel); 'SOURCE-HREF' = ($prefix + $rel); 'SECTION-HREF' = "${prefix}_site/$section.html"; SECTION = $SectionLabel[$section]; CHILD = (Esc $childLabel); BODY = $html.TrimEnd("`n"); PREFIX = $prefix; 'REPO-NAME' = (Esc $Repo) }) }
 }
 
 # ---------------------------------------------------------------------------------------------
@@ -789,11 +721,6 @@ Put "$docRel/_chrome.css" $Chrome
 foreach ($s in $SectionOrder) {
   Put "$docRel/_site/$s.html" (Section-Page $s)
   foreach ($c in $Sections[$s]) { if ($c.kind -ne 'doc') { Put "$docRel/_site/$s-$($c.slug).html" (Group-Page $s ([hashtable]$c)) } }
-}
-$Rendered = 0; $Unrendered = New-Object System.Collections.ArrayList
-foreach ($rel in (Sort-Ordinal @($Placement.Keys))) {
-  if (-not $rel.EndsWith('.md') -or -not $Docs.ContainsKey($rel)) { continue }
-  if ($CanRenderMarkdown) { $r = Render-Markdown $rel; Put "$docRel/$($r.path)" $r.html; $Rendered++ } else { [void]$Unrendered.Add($rel) }
 }
 $Injected = New-Object System.Collections.ArrayList; $NoNav = New-Object System.Collections.ArrayList
 foreach ($rel in (Sort-Ordinal @($Placement.Keys))) {
@@ -845,6 +772,12 @@ if (Test-Path -LiteralPath $siteDir) {
     $k = Rel $RepoRoot $f.FullName
     if (-not $Out.Contains($k)) { [void]$Stale.Add($k); if (-not $Check) { Remove-Item -LiteralPath $f.FullName -Force } }
   }
+  # and the folders they leave empty, deepest first
+  if (-not $Check) {
+    foreach ($d in @(Get-ChildItem -LiteralPath $siteDir -Recurse -Directory | Sort-Object -Property { $_.FullName.Length } -Descending)) {
+      if (@(Get-ChildItem -LiteralPath $d.FullName -Force).Count -eq 0) { Remove-Item -LiteralPath $d.FullName -Force }
+    }
+  }
 }
 
 if ($Check) {
@@ -858,13 +791,14 @@ if ($Check) {
 $counts = @()
 foreach ($s in $SectionOrder) {
   $n = 0
-  foreach ($c in $Sections[$s]) { if ($c.kind -eq 'doc' -or $c.kind -eq 'envtable') { $n++ } elseif ($c.kind -eq 'group') { $n += @($c.items).Count } else { foreach ($g in $c.groups) { $n += @($g.items).Count } } }
+  foreach ($c in $Sections[$s]) { if ($c.kind -eq 'doc' -or $c.kind -eq 'envtable') { $n++ } else { $n += @($c.items).Count } }
   $counts += "$($SectionLabel[$s]) $n"
 }
-Write-Output "site: $($Written.Count) file(s) written, $Same unchanged, $($Stale.Count) stale removed; $Rendered markdown document(s) rendered; nav in $($Injected.Count) authored page(s)"
+Write-Output "site: $($Written.Count) file(s) written, $Same unchanged, $($Stale.Count) stale removed; nav in $($Injected.Count) authored page(s)"
 Write-Output "sections: $($counts -join ' / ')"
 if ($Project) { Write-Output "project info: $($Project.name), $(@($Areas).Count) area(s), $(@($AreasHere).Count) held here" } else { Write-Output 'project info: none (project/info.html); the front page says so' }
-if ($Unrendered.Count -gt 0) { Write-Output "markdown not rendered (PowerShell $($PSVersionTable.PSVersion.Major); the cards link the .md): $($Unrendered.Count)" }
 if ($NoNav.Count -gt 0) { Write-Output "no nav block to replace (page has no <nav class=`"top-nav`"> and no markers): $($NoNav -join ', ')" }
+if ($EnvNoTables.Count -gt 0) { Write-Output "no section-3 tables of names per environment (Name, then a column per environment): $($EnvNoTables -join ', ')" }
+foreach ($g in $EnvNameGaps) { Write-Output "names out of step: $g" }
 if ($Uncategorised.Count -gt 0) { Write-Output "fit no section: $($Uncategorised -join ', ')" }
 exit 0

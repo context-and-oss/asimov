@@ -110,9 +110,11 @@ plugins/asimov-plugin/                    the plugin (install scope)
 │   │   │   ├── d101-feature-design-template.html
 │   │   │   ├── d101-feature-design-authoring.md   how to write/change a D101
 │   │   │   └── d101-feature-design-review.md      the gap review
+│   │   ├── d100-architecture/            the D100 artifact: the product's architecture, one per area
+│   │   ├── e100-environments/            the E100 artifact: what each part is called in each environment
 │   │   ├── site/                         the documentation/ landing site (asimov-init)
 │   │   │   ├── site-definition.md
-│   │   │   ├── nav-template.html, home-template.html, section-template.html, document-template.html
+│   │   │   ├── nav-template.html, home-template.html, section-template.html
 │   │   │   └── _chrome.css
 │   │   └── conventions/                  documentation/conventions/<stack>/README.md (asimov-init)
 │   │       ├── conventions-definition.md

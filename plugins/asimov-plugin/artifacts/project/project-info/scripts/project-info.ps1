@@ -138,11 +138,7 @@ function Read-Page() {
   return $model
 }
 
-function Doc-Href([System.IO.FileInfo]$f) {
-  # a markdown document is shown through the site's rendering when the site has made one
-  if ($f.Extension -eq '.md') { $r = Join-Path $DocRoot ('_site/doc/' + $f.BaseName + '.html'); if (Test-Path -LiteralPath $r) { return '_site/doc/' + $f.BaseName + '.html' } }
-  return $f.Name
-}
+function Doc-Href([System.IO.FileInfo]$f) { return $f.Name }
 
 # ---------------------------------------------------------------------------------------------
 # Render from a model

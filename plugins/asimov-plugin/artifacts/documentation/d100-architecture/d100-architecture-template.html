@@ -25,7 +25,9 @@
     optional and omitted entirely when empty (they close the document, so no gap shows).
 
   IDS — what a D101 and a plan trace to:
-    <span class="part-id">HomeBar.Api</span>   one per part, in §3; stable, never renamed
+    <span class="part-id">Api</span>           one per part, in §3; stable, never renamed. The short
+                                               name people say, never the project's full name
+                                               (that is §6's root); the area's E100 keys its rows by it
     <span class="ad-id">AD1</span>             one per decision, in §8; never reused
 
   RUN — the member the Foundation realises and the reviewer tries first:
@@ -404,8 +406,8 @@ footer.site-footer a { color: var(--cyan); }
   <p class="section-desc">Each unit that runs or deploys on its own. A D101 names the part it changes by the name in the first column.</p>
   <div class="data-table">
     <div class="row head cols-3"><div>Part</div><div>Owns</div><div>Stack</div></div>
-    <div class="row cols-3"><div class="label-cell"><span class="part-id">{{HomeBar.Api}}</span></div><div>{{one sentence: what this part is responsible for}}</div><div>{{dotnet · ASP.NET Core}}</div></div>
-    <div class="row cols-3"><div class="label-cell"><span class="part-id">{{HomeBar.Ui}}</span> <span class="tag new">planned</span></div><div>{{one sentence}}</div><div>{{angular}}</div></div>
+    <div class="row cols-3"><div class="label-cell"><span class="part-id">{{Api}}</span></div><div>{{one sentence: what this part is responsible for}}</div><div>{{dotnet · ASP.NET Core}}</div></div>
+    <div class="row cols-3"><div class="label-cell"><span class="part-id">{{Ui}}</span> <span class="tag new">planned</span></div><div>{{one sentence}}</div><div>{{angular}}</div></div>
     <!-- repeat per part; the "planned" chip marks a part the Foundation has yet to create -->
   </div>
 </section>
@@ -416,7 +418,7 @@ footer.site-footer a { color: var(--cyan); }
   <p class="section-desc">How the parts talk to each other. <em>none</em> for a one-part product.</p>
   <div class="data-table">
     <div class="row head cols-3"><div>From → to</div><div>Protocol</div><div>Why</div></div>
-    <div class="row cols-3"><div class="label-cell">{{HomeBar.Ui → HomeBar.Api}}</div><div>{{HTTP/JSON, same origin in development through the SPA proxy}}</div><div>{{the UI reads the catalogue and posts the host's choices}}</div></div>
+    <div class="row cols-3"><div class="label-cell">{{Ui → Api}}</div><div>{{HTTP/JSON, same origin in development through the SPA proxy}}</div><div>{{the UI reads the catalogue and posts the host's choices}}</div></div>
     <!-- repeat per pair that talks -->
   </div>
 </section>
@@ -470,8 +472,8 @@ footer.site-footer a { color: var(--cyan); }
   </div>
   <div class="data-table">
     <div class="row head cols-3"><div>Part</div><div>Root</div><div>Tests</div></div>
-    <div class="row cols-3"><div class="label-cell">{{HomeBar.Api}}</div><div><code>{{src/HomeBar.Api/}}</code></div><div><code>{{test/HomeBar.Api.Tests/}}</code></div></div>
-    <div class="row cols-3"><div class="label-cell">{{HomeBar.Ui}}</div><div><code>{{src/HomeBar.Ui/}}</code></div><div><code>{{src/HomeBar.Ui/src/**/*.spec.ts}}</code></div></div>
+    <div class="row cols-3"><div class="label-cell">{{Api}}</div><div><code>{{src/HomeBar.Api/}}</code></div><div><code>{{test/HomeBar.Api.Tests/}}</code></div></div>
+    <div class="row cols-3"><div class="label-cell">{{Ui}}</div><div><code>{{src/HomeBar.Ui/}}</code></div><div><code>{{src/HomeBar.Ui/src/**/*.spec.ts}}</code></div></div>
     <!-- one row per part of §3 -->
   </div>
 </section>

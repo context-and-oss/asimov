@@ -22,7 +22,7 @@ The method for writing or changing a D100. It sits between the **contract** (the
 
 4. **The figure and diagram templates**, best effort, when you draw the §2 context: `<plugin-root>/resources/figures/README.md` and its map pattern.
 
-5. **The repo**, in one message as parallel tool calls, before any question: `project/info.html` (the areas and the repository), `documentation/D100-*.html` (an existing D100), every `documentation/features/D101-*.html` (the parts and decisions they name, their §6.1 and §7.2), `documentation/conventions/*/README.md` (the stacks and their commands), the solution and project files (`**/*.sln*`, `**/*.csproj`, `**/angular.json`, `**/package.json` outside `node_modules`), `**/launchSettings.json` and `**/Properties/launchSettings.json`, the root `README.md`. What exists answers Parts, Layout, Run and the stacks before anyone is asked; what does not is a question.
+5. **The repo**, in one message as parallel tool calls, before any question: `project/info.html` (the areas and the repository), `documentation/D100-*.html` (an existing D100), `documentation/E100-*` (the area's environments document, for the names it already uses), every `documentation/features/D101-*.html` (the parts and decisions they name, their §6.1 and §7.2), `documentation/conventions/*/README.md` (the stacks and their commands), the solution and project files (`**/*.sln*`, `**/*.csproj`, `**/angular.json`, `**/package.json` outside `node_modules`), `**/launchSettings.json` and `**/Properties/launchSettings.json`, the root `README.md`. What exists answers Parts, Layout, Run and the stacks before anyone is asked; what does not is a question.
 
 ## Paths
 
@@ -35,7 +35,7 @@ The repo answers most members for a product that exists. For a product that does
 
 | Member | From the repo | Else the default stated |
 |---|---|---|
-| Parts | one per project that runs or deploys: a web or console project, an Angular workspace, a database the repo migrates | one per runnable thing the D101s name |
+| Parts | one per project that runs or deploys: a web or console project, an Angular workspace, a database the repo migrates; named by the short name people say, the last distinguishing segment of the project name (`Sales.Backend.Web.OrderApi` → `OrderApi`), and by the name an existing E100 already uses for it | one per runnable thing the D101s name |
 | Stacks | the project files | the D101s' §6.1 |
 | Run, locally | `launchSettings.json`, `package.json` scripts, a `script/` folder, the README | `.NET`: F5 on the solution in Visual Studio and `dotnet run --project <api>` from a terminal, the UI served through the API's SPA proxy in development; a single stack: its template's run command |
 | Run, environments | the E100s, the pipelines under `.github/` or `.azure/` | *none yet* |
@@ -64,7 +64,7 @@ The repo answers most members for a product that exists. For a product that does
 
 ## Preview the checks
 
-Before every write, answer the definition §6's eight checks on the rendered text, one line each, and fix a Fail before writing. D8 reads every D101 in the repo: a part a D101 names that §3 lacks is a Fail of the D100, never of the D101.
+Before every write, answer the definition §6's nine checks on the rendered text, one line each, and fix a Fail before writing. D8 reads every D101 in the repo: a part a D101 names that §3 lacks is a Fail of the D100, never of the D101. D9 is answered by listing: the part names of §3 beside the names of the E100's §3 tables, and what stands on one side only; a name only the E100 has is a Fail here when the thing exists, and the report says the E100 must follow when a part was renamed.
 
 ## Invariants
 
@@ -75,5 +75,5 @@ Before every write, answer the definition §6's eight checks on the rendered tex
 - **Never move the status axis.** `Draft` → `Approved` is the owner's.
 - **No feature content.** A rule, a criterion, a flow or a data shape that arrives in the interview goes to the D101 it belongs to, named back to the author.
 - **Bump on write.** The version in the status chip and *Last updated* move on every write.
-- **Renaming a part leaves no stale pointer.** Grep `documentation/` and `.asimov/plans/` for the old name, fix what you own, and list every remaining hit in the summary.
+- **Renaming a part leaves no stale pointer.** Grep `documentation/` and `.asimov/plans/` for the old name, fix what you own, and list every remaining hit in the summary; the area's E100 is one of them, and its row is renamed through the environments path, never left.
 - **Report** the path, the part count, the start line and the decisions written, and every check's line.
