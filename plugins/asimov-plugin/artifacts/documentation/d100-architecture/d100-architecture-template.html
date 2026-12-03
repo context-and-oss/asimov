@@ -21,11 +21,13 @@
   - One chip: .status-chip (Draft → Approved, the owner's call), with the version.
     No phase chip: a D100 has one shape.
   - Sections map to the members of contracts/architecture.md; the definition §3.1 says
-    which section carries which member. Keep every section §2–§8 and §12; §9–§11 are
+    which section carries which member. Keep every section §2–§8 and §13; §9–§12 are
     optional and omitted entirely when empty (they close the document, so no gap shows).
 
   IDS — what a D101 and a plan trace to:
-    <span class="part-id">HomeBar.Api</span>   one per part, in §3; stable, never renamed
+    <span class="part-id">Api</span>           one per part, in §3.1 or §3.2; stable, never renamed. The short
+                                               name people say, never the project's full name
+                                               (that is §3.1's Project column); the area's E100 keys its rows by it
     <span class="ad-id">AD1</span>             one per decision, in §8; never reused
 
   RUN — the member the Foundation realises and the reviewer tries first:
@@ -33,8 +35,19 @@
     `npm start`, `script/server`) or an IDE action (`F5 on HomeBar.slnx in Visual Studio`).
     Prose around it is welcome; prose instead of it fails the definition's check D3.
 
+  THE WORDS A READER SEES: component and resource, never "part". Part is the toolkit's
+  word for a row of either table (the contract's member, the part-id class); the
+  rendered page, every heading, cell and sentence of it, says which of the two it means.
+
+  PARTS IN TWO TABLES: §3.1 Deployable components (Name, Project, Kind, Purpose) is what
+  the repository builds and runs; §3.2 Resources (Name, Kind, Owner, Purpose) is what it
+  provisions and uses. The area's E100 has the same two tables with the same rows, under
+  the same two headings. LIBRARIES are a section of their own, §9 (Project, Purpose):
+  projects that never run alone. Not parts, no part-id, never under §3, never in the
+  E100; the section is omitted when the area has none.
+
   PARTS AT CONTAINER ALTITUDE (C4): a part starts, deploys or stores on its own. A
-  namespace, a component or a class is not a part. A part that does not exist yet is
+  namespace or a class is not a part. A part that does not exist yet is
   marked with a .tag.new "planned" chip in its row; the Foundation that creates it
   removes the chip.
 
@@ -201,6 +214,11 @@ ul.bullets li code { font-size: 0.78rem; }
 .data-table .row:last-child { border-bottom: none; }
 .data-table .row.cols-2 { grid-template-columns: 1fr 2fr; }
 .data-table .row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+/* D100 only: the two tables of §3 */
+.data-table .row.cols-4 { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1.6fr) minmax(0, 0.8fr) minmax(0, 1.9fr); }
+.data-table .row.cols-4 > div { overflow-wrap: anywhere; }
+.data-table .row.cols-4 code { white-space: normal; background: none; border: 0; padding: 0; }
+.data-table .stack { display: block; color: var(--text-mute); font-size: 0.8rem; }
 .data-table .row code { font-size: 0.78rem; }
 .data-table .row .label-cell { font-family: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace; font-size: 0.82rem; color: var(--cyan); }
 
@@ -330,7 +348,12 @@ footer.site-footer a { color: var(--cyan); }
     <div class="side-head">On this page</div>
     <ul>
       <li><a href="#s2">§2 Context</a></li>
-      <li><a href="#s3">§3 Parts</a></li>
+      <li><a href="#s3">§3 Deployable components and resources</a>
+        <ul>
+          <li><a href="#s3-1">§3.1 Deployable components</a></li>
+          <li><a href="#s3-2">§3.2 Resources</a></li>
+        </ul>
+      </li>
       <li><a href="#s4">§4 Connections</a></li>
       <li><a href="#c5">§5 Run</a>
         <ul>
@@ -341,11 +364,12 @@ footer.site-footer a { color: var(--cyan); }
       <li><a href="#s6">§6 Layout</a></li>
       <li><a href="#s7">§7 Constraints</a></li>
       <li><a href="#s8">§8 Decisions</a></li>
-      <!-- §9–§11 only when present -->
-      <li><a href="#s9">§9 Qualities</a></li>
-      <li><a href="#s10">§10 Risks and technical debt</a></li>
-      <li><a href="#s11">§11 Glossary</a></li>
-      <li><a href="#s12">§12 References</a></li>
+      <!-- §9–§12 only when present -->
+      <li><a href="#s9">§9 Libraries</a></li>
+      <li><a href="#s10">§10 Qualities</a></li>
+      <li><a href="#s11">§11 Risks and technical debt</a></li>
+      <li><a href="#s12">§12 Glossary</a></li>
+      <li><a href="#s13">§13 References</a></li>
     </ul>
   </aside>
 
@@ -355,13 +379,13 @@ footer.site-footer a { color: var(--cyan); }
 <header class="hero">
   <div class="kicker">D100 · Architecture · {{area}}</div>
   <h1>{{Product or area name}}</h1>
-  <p class="tagline">{{One paragraph: what the product is, in how many parts, started how. The site shows this line on the Architecture page.}}</p>
+  <p class="tagline">{{One paragraph: what the product is, in how many components, started how. The site shows this line on the Architecture page.}}</p>
 </header>
 
 <!-- ───── Metadata strip ───── -->
 <div class="meta-strip">
   <div class="meta-cell"><div class="label">Owner</div><div class="value">{{Owner — who signs the shape}}</div></div>
-  <div class="meta-cell"><div class="label">Parts</div><div class="value mono">{{n}}</div></div>
+  <div class="meta-cell"><div class="label">Components · resources</div><div class="value mono">{{8 · 11}}</div></div>
   <div class="meta-cell"><div class="label">Stacks</div><div class="value mono">{{dotnet · angular}}</div></div>
   <div class="meta-cell"><div class="label">Starts with</div><div class="value mono">{{F5 · HomeBar.slnx}}</div></div>
   <div class="meta-cell"><div class="label">Last updated</div><div class="value mono">{{YYYY-MM-DD}}</div></div>
@@ -398,25 +422,35 @@ footer.site-footer a { color: var(--cyan); }
   </div>
 </section>
 
-<!-- ═════════════════════ §3 — Parts ═════════════════════ -->
+<!-- ═════════════════════ §3 — Deployable components and resources ═════════════════════ -->
 <section class="s" id="s3">
-  <h2 class="section-title"><span class="sec-ref">§3</span>Parts</h2>
-  <p class="section-desc">Each unit that runs or deploys on its own. A D101 names the part it changes by the name in the first column.</p>
+  <h2 class="section-title"><span class="sec-ref">§3</span>Deployable components and resources</h2>
+  <p class="section-desc">What the repository builds and runs, and what it provisions and uses. Name is the key: a D101 names what it changes by it, and <a href="{{E100-<area>.html}}">the environments document</a> lists what each is called where it is deployed.</p>
+
+  <div class="subhead" id="s3-1">3.1 Deployable components</div>
   <div class="data-table">
-    <div class="row head cols-3"><div>Part</div><div>Owns</div><div>Stack</div></div>
-    <div class="row cols-3"><div class="label-cell"><span class="part-id">{{HomeBar.Api}}</span></div><div>{{one sentence: what this part is responsible for}}</div><div>{{dotnet · ASP.NET Core}}</div></div>
-    <div class="row cols-3"><div class="label-cell"><span class="part-id">{{HomeBar.Ui}}</span> <span class="tag new">planned</span></div><div>{{one sentence}}</div><div>{{angular}}</div></div>
-    <!-- repeat per part; the "planned" chip marks a part the Foundation has yet to create -->
+    <div class="row head cols-4"><div>Name</div><div>Project</div><div>Kind</div><div>Purpose</div></div>
+    <div class="row cols-4"><div class="label-cell"><span class="part-id">{{Api}}</span></div><div><code>{{HomeBar.<wbr>Api}}</code></div><div>{{Web app}} <span class="stack">{{dotnet}}</span></div><div>{{one sentence: what this component is responsible for}}</div></div>
+    <div class="row cols-4"><div class="label-cell"><span class="part-id">{{Ui}}</span> <span class="tag new">planned</span></div><div><code>{{HomeBar.<wbr>Ui}}</code></div><div>{{Client app}} <span class="stack">{{angular}}</span></div><div>{{one sentence}}</div></div>
+    <!-- a <wbr> after every dot of the project name, so a long one breaks between its segments; the stack in the .stack span under the kind -->
+    <!-- one row per thing the repository builds and that runs on its own; the "planned" chip marks one the Foundation has yet to create -->
+  </div>
+
+  <div class="subhead" id="s3-2">3.2 Resources</div>
+  <div class="data-table">
+    <div class="row head cols-4"><div>Name</div><div>Kind</div><div>Owner</div><div>Purpose</div></div>
+    <div class="row cols-4"><div class="label-cell"><span class="part-id">{{Database}}</span></div><div>{{SQL database}}</div><div>{{this area}}</div><div>{{one sentence: what it holds or carries}}</div></div>
+    <!-- one row per thing the components use that is provisioned, not built; replace the table by the one word "none" when the product has no resource of its own -->
   </div>
 </section>
 
 <!-- ═════════════════════ §4 — Connections ═════════════════════ -->
 <section class="s" id="s4">
   <h2 class="section-title"><span class="sec-ref">§4</span>Connections</h2>
-  <p class="section-desc">How the parts talk to each other. <em>none</em> for a one-part product.</p>
+  <p class="section-desc">How the components talk to each other and to the resources. <em>none</em> for a one-component product.</p>
   <div class="data-table">
     <div class="row head cols-3"><div>From → to</div><div>Protocol</div><div>Why</div></div>
-    <div class="row cols-3"><div class="label-cell">{{HomeBar.Ui → HomeBar.Api}}</div><div>{{HTTP/JSON, same origin in development through the SPA proxy}}</div><div>{{the UI reads the catalogue and posts the host's choices}}</div></div>
+    <div class="row cols-3"><div class="label-cell">{{Ui → Api}}</div><div>{{HTTP/JSON, same origin in development through the SPA proxy}}</div><div>{{the UI reads the catalogue and posts the host's choices}}</div></div>
     <!-- repeat per pair that talks -->
   </div>
 </section>
@@ -434,7 +468,7 @@ footer.site-footer a { color: var(--cyan); }
 
 <section class="s" id="s5-1">
   <h2 class="section-title"><span class="sec-ref">§5.1</span>Locally</h2>
-  <p class="section-desc">From a clean clone, after the prerequisites, one of these starts every part together.</p>
+  <p class="section-desc">From a clean clone, after the prerequisites, one of these starts every component together.</p>
   <div class="callout">
     <strong>Start.</strong> <code>{{F5 on HomeBar.slnx in Visual Studio}}</code> — {{one sentence on what comes up: the API on its port, the UI served through it, the browser opened}}.
   </div>
@@ -447,7 +481,7 @@ footer.site-footer a { color: var(--cyan); }
   </div>
   <ul class="bullets">
     <li><strong>Tests.</strong> <code>{{dotnet test HomeBar.slnx}}</code> and <code>{{npm test --prefix src/HomeBar.Ui -- --watch=false}}</code>.</li>
-    <li><strong>Secrets.</strong> {{where a developer puts the keys the parts need, e.g. user secrets or an .env file the repo ignores}}.</li>
+    <li><strong>Secrets.</strong> {{where a developer puts the keys the components need, e.g. user secrets or an .env file the repo ignores}}.</li>
   </ul>
 </section>
 
@@ -456,7 +490,7 @@ footer.site-footer a { color: var(--cyan); }
   <p class="section-desc">The deployed environments by name; the addresses and rules live in the environment document.</p>
   <div class="data-table">
     <div class="row head cols-3"><div>Environment</div><div>What runs where</div><div>Document</div></div>
-    <div class="row cols-3"><div class="label-cell">{{test}}</div><div>{{both parts in one app service; the UI built into the API's wwwroot}}</div><div>{{E100-home-bar.html}}</div></div>
+    <div class="row cols-3"><div class="label-cell">{{test}}</div><div>{{both components in one app service; the UI built into the API's wwwroot}}</div><div>{{E100-home-bar.html}}</div></div>
     <!-- repeat per environment; or one row reading "none yet — not deployed" -->
   </div>
 </section>
@@ -464,15 +498,15 @@ footer.site-footer a { color: var(--cyan); }
 <!-- ═════════════════════ §6 — Layout ═════════════════════ -->
 <section class="s" id="s6">
   <h2 class="section-title"><span class="sec-ref">§6</span>Layout</h2>
-  <p class="section-desc">Where each part lives in the repository. A Foundation scaffolds exactly this; nothing else decides it.</p>
+  <p class="section-desc">Where each component lives in the repository. A Foundation scaffolds exactly this; nothing else decides it.</p>
   <div class="callout">
-    <strong>Solution.</strong> <code>{{HomeBar.slnx}}</code> at the root, {{holding every part and every test project}}.
+    <strong>Solution.</strong> <code>{{HomeBar.slnx}}</code> at the root, {{holding every component and every test project}}.
   </div>
   <div class="data-table">
-    <div class="row head cols-3"><div>Part</div><div>Root</div><div>Tests</div></div>
-    <div class="row cols-3"><div class="label-cell">{{HomeBar.Api}}</div><div><code>{{src/HomeBar.Api/}}</code></div><div><code>{{test/HomeBar.Api.Tests/}}</code></div></div>
-    <div class="row cols-3"><div class="label-cell">{{HomeBar.Ui}}</div><div><code>{{src/HomeBar.Ui/}}</code></div><div><code>{{src/HomeBar.Ui/src/**/*.spec.ts}}</code></div></div>
-    <!-- one row per part of §3 -->
+    <div class="row head cols-3"><div>Name</div><div>Root</div><div>Tests</div></div>
+    <div class="row cols-3"><div class="label-cell">{{Api}}</div><div><code>{{src/HomeBar.Api/}}</code></div><div><code>{{test/HomeBar.Api.Tests/}}</code></div></div>
+    <div class="row cols-3"><div class="label-cell">{{Ui}}</div><div><code>{{src/HomeBar.Ui/}}</code></div><div><code>{{src/HomeBar.Ui/src/**/*.spec.ts}}</code></div></div>
+    <!-- one row per component of §3.1; a resource only when the repository holds its code -->
   </div>
 </section>
 
@@ -492,7 +526,7 @@ footer.site-footer a { color: var(--cyan); }
   <h2 class="section-title"><span class="sec-ref">§8</span>Decisions</h2>
   <p class="section-desc">One record per decision, numbered once, superseded never edited. A D101 cites a decision by its number.</p>
 
-  <div class="subhead"><span class="ad-id">AD1</span> · {{Title — e.g. Two parts, one solution, started with F5}}</div>
+  <div class="subhead"><span class="ad-id">AD1</span> · {{Title — e.g. Two components, one solution, started with F5}}</div>
   <ul class="bullets">
     <li><strong>Context.</strong> {{what made the decision necessary}}</li>
     <li><strong>Decision.</strong> {{what was decided, as "we will …"}}</li>
@@ -502,9 +536,19 @@ footer.site-footer a { color: var(--cyan); }
   <!-- repeat per decision; a superseded one keeps its number and reads "superseded by AD<m>" in Status -->
 </section>
 
-<!-- ═════════════════════ §9 — Qualities (optional) ═════════════════════ -->
+<!-- ═════════════════════ §9 — Libraries (optional) ═════════════════════ -->
 <section class="s" id="s9">
-  <h2 class="section-title"><span class="sec-ref">§9</span>Qualities</h2>
+  <h2 class="section-title"><span class="sec-ref">§9</span>Libraries</h2>
+  <p class="section-desc">Projects that never run on their own; the deployable components reference them.</p>
+  <div class="data-table">
+    <div class="row head cols-2"><div>Project</div><div>Purpose</div></div>
+    <div class="row cols-2"><div class="label-cell"><code>{{HomeBar.Common}}</code></div><div>{{one sentence: what it holds and which components use it}}</div></div>
+  </div>
+</section>
+
+<!-- ═════════════════════ §10 — Qualities (optional) ═════════════════════ -->
+<section class="s" id="s10">
+  <h2 class="section-title"><span class="sec-ref">§10</span>Qualities</h2>
   <p class="section-desc">The quality goals the decisions traded on, each with a measure.</p>
   <div class="data-table">
     <div class="row head cols-3"><div>Quality</div><div>Measure</div><div>Decisions</div></div>
@@ -512,27 +556,27 @@ footer.site-footer a { color: var(--cyan); }
   </div>
 </section>
 
-<!-- ═════════════════════ §10 — Risks and technical debt (optional) ═════════════════════ -->
-<section class="s" id="s10">
-  <h2 class="section-title"><span class="sec-ref">§10</span>Risks and technical debt</h2>
+<!-- ═════════════════════ §11 — Risks and technical debt (optional) ═════════════════════ -->
+<section class="s" id="s11">
+  <h2 class="section-title"><span class="sec-ref">§11</span>Risks and technical debt</h2>
   <div class="data-table">
     <div class="row head cols-2"><div>Risk or debt</div><div>What is done about it</div></div>
     <div class="row cols-2"><div class="label-cell">{{The in-memory catalogue is lost on restart}}</div><div>{{accepted for the demo; a store is a later decision}}</div></div>
   </div>
 </section>
 
-<!-- ═════════════════════ §11 — Glossary (optional) ═════════════════════ -->
-<section class="s" id="s11">
-  <h2 class="section-title"><span class="sec-ref">§11</span>Glossary</h2>
+<!-- ═════════════════════ §12 — Glossary (optional) ═════════════════════ -->
+<section class="s" id="s12">
+  <h2 class="section-title"><span class="sec-ref">§12</span>Glossary</h2>
   <div class="data-table">
     <div class="row head cols-2"><div>Term</div><div>Meaning</div></div>
-    <div class="row cols-2"><div class="label-cell">{{Part}}</div><div>{{a unit that runs or deploys on its own}}</div></div>
+    <div class="row cols-2"><div class="label-cell">{{Component}}</div><div>{{something the repository builds and that runs on its own}}</div></div>
   </div>
 </section>
 
-<!-- ═════════════════════ §12 — References ═════════════════════ -->
-<section class="s" id="s12">
-  <h2 class="section-title"><span class="sec-ref">§12</span>References</h2>
+<!-- ═════════════════════ §13 — References ═════════════════════ -->
+<section class="s" id="s13">
+  <h2 class="section-title"><span class="sec-ref">§13</span>References</h2>
   <div class="refs">
     <div class="refs-block">
       <h4>Environments</h4>

@@ -42,7 +42,7 @@ Edit inline, no delegation: config files, documentation, plan and spec files, on
 <!-- /part -->
 ## Layout
 
-- `documentation/` — `D100-*` architecture, `conventions/<stack>/README.md` the read-list the agents load, `index.html` the site
+- `documentation/` — `D100-*` architecture, `E100-*` environments, `conventions/<stack>/README.md` the read-list the agents load, `index.html` the site
 <!-- part: design -->
 - `documentation/features/D101-*.html` — the feature designs
 <!-- /part -->

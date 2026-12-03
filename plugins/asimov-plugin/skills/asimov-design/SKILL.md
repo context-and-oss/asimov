@@ -1,7 +1,7 @@
 ---
 name: asimov-design
-description: Use when asked to design a feature or a change, to write, continue or edit a D101 feature design, to review or gap-check one, to render a legacy markdown D101 to HTML, or to write or update the product's architecture (D100). The Design stage of a repository that uses Asimov (asimov.md at its root).
-argument-hint: nothing, a feature brief or pasted ticket, a D101 slug or path to continue, edit or review, the path of a legacy .md to render, or 'architecture' with what changed
+description: Use when asked to design a feature or a change, to write, continue or edit a D101, to review or gap-check one, to render a legacy markdown D101, or to write or update the product's architecture (D100) or environments (E100). The Design stage of a repository that uses Asimov (asimov.md at its root).
+argument-hint: nothing, a feature brief or pasted ticket, a D101 slug or path to continue, edit or review, the path of a legacy .md to render, or 'architecture' or 'environments' with what changed
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash, Skill
 ---
 
@@ -65,6 +65,7 @@ If file 1 cannot be read, stop and report the path. The authoring file `d101-fea
 | A D101 **and** a request to review, gap-check, check against the bar, or read it as a persona | A review | Read it; resolve the phase; Step 10. No interview. |
 | A path to a `D101-*.md` without such a request | A legacy markdown D101 | Step 09, the render. No interview. |
 | The word *architecture* or *D100*, or a path to a `documentation/D100-*.html` | The architecture | Step 11. The product's one D100 per area, written or updated; the rest of the words say what changed. |
+| The word *environments* or *E100*, or a path to a `documentation/E100-*` | The environments | Step 12. The area's one E100, written or updated from the infrastructure code. |
 | Anything else: a sentence, a pasted ticket, meeting notes | A new feature | Phase A. The slug is settled in Step 02. |
 
 Never read a flag or an argument order; there are none. The author may pivot after your one line; accept it. A review asked for with no D101 in the repo is answered in one line and an offer to start Phase A.
@@ -227,11 +228,25 @@ The product's architecture is one D100 per area (`documentation/D100-<area>.html
 
 **Resolve the target.** The area from `project/info.html` (one area: its slug; several: the one the words name, else ask which); the path `documentation/D100-<area>.html`. Existing → an update: say so with its status chip, read it whole, the words are the agenda. Absent → the first write.
 
-**Find out, in one message.** After the authoring file's repo reads, state in **one** message what the repo answered (the parts found, the stacks, the start it found or did not, the layout) and, for every member the repo does not answer, the default the authoring file states, so the owner takes them with one word or corrects any. Ask only what no default covers: the owner's name, the outside systems and the boundary when no D101 names them, a constraint. A product that does not exist yet (no project file for a stack the D101s name) gets its parts marked `planned` and its start and layout from the defaults, recorded as AD1 and AD2. Never more than one round of questions; a correction after the write is an update run.
+**Find out, in one message.** After the authoring file's repo reads, state in **one** message what the repo answered (the components with their projects, the resources, the libraries, the stacks, the start it found or did not, the layout) and, for every member the repo does not answer, the default the authoring file states, so the owner takes them with one word or corrects any. Ask only what no default covers: the owner's name, the outside systems and the boundary when no D101 names them, a constraint. A product that does not exist yet (no project file for a stack the D101s name) gets its parts marked `planned` and its start and layout from the defaults, recorded as AD1 and AD2. Never more than one round of questions; a correction after the write is an update run.
 
-**Preview, write, report.** Answer the definition §6's checks D1–D8 as the authoring file says, fix a Fail, then **apply the authoring file** for the write (the first write at `Draft v0.1`, an update with the version bumped). Report the path, the parts, the start line, the decisions, and the check lines; name any D101 whose §6.1 restates what the D100 now carries, as a line the author may act on. `Draft` → `Approved` is the owner's move, never recorded here.
+**Preview, write, report.** Answer the definition §6's checks D1–D9 as the authoring file says, fix a Fail, then **apply the authoring file** for the write (the first write at `Draft v0.1`, an update with the version bumped). Report the path, the parts, the start line, the decisions, and the check lines; name any D101 whose §6.1 restates what the D100 now carries, as a line the author may act on. `Draft` → `Approved` is the owner's move, never recorded here.
 
-**A review of a D100** asked for in the words: the check lines D1–D8 on the file as it stands, printed, and written to `documentation/D100-<area>.review.md` beside it; the D100 unchanged.
+**A review of a D100** asked for in the words: the check lines D1–D9 on the file as it stands, printed, and written to `documentation/D100-<area>.review.md` beside it; the D100 unchanged.
+
+# Step 12 — The environments
+
+What each part is called in each environment is one E100 per area (`documentation/E100-<area>.html`), beside that area's D100 and keyed by its part names. A run of this step writes or updates one.
+
+**Read**, with the file-read tool: `${CLAUDE_PLUGIN_ROOT}/artifacts/documentation/e100-environments/e100-environments-definition.md` (the maturity block for the notice, §2 the bar, §6 the checks, §7 the placement) and, beside it, **`e100-environments-authoring.md` whole**, which is the method: what to read in the repo, where every name comes from, the rendering, the preview and the invariants. The maturity notice follows the Step 00 table with *the E100 environments document* as the artifact.
+
+**Resolve the target.** The area as Step 11 resolves it; the path `documentation/E100-<area>.html`. No D100 for the area → say so in one line and offer Step 11 first: the names are the D100's, and an E100 is never written without them. An E100 in an older form or under an older name is the source of a rewrite: say so, and that the old file is replaced.
+
+**Find out, in one message.** After the authoring file's repo reads, state what the code answered: the environments, the names read per part, every name that could not be evaluated and why, every deployed thing the D100 does not name and every part the code does not deploy. Ask only what the code cannot say: whether a thing the D100 lacks is a part (then Step 11 first) or not, and for a rewrite the go to replace the old file. One round.
+
+**Preview, write, report.** Answer the definition §6's checks E1–E6 as the authoring file says, fix a Fail, then **apply the authoring file** for the write. Report the path, the environments, the row counts, every `unverified` cell with its reason, and the check lines; say that the documentation site shows the tables on its next run.
+
+**A review of an E100** asked for in the words: the check lines E1–E6 on the file as it stands, printed; the E100 unchanged.
 
 # States you may be asked about
 
