@@ -19,7 +19,7 @@ The method for writing or changing an E100. It tells you what to read, where eve
    ```
 
 3. **The repo**, in one message as parallel tool calls, before any question:
-   - `project/info.html` (the areas) and `documentation/D100-<area>.html` (the part names in §3's `part-id` spans, the outside systems in §2, the environments in §5.2). An older D100 without the spans: its table of parts or deployable components.
+   - `project/info.html` (the areas) and `documentation/D100-<area>.html` (the part names in §3's `part-id` spans, the outside systems in §2, the environments in §5.2). An older D100 without the spans: its table of parts or components.
    - An existing `documentation/E100-*` for the area, whatever its form.
    - The infrastructure code: `**/*.bicep`, `**/*.bicepparam`, `**/*.tf`, `**/*.tfvars`, `**/Pulumi.*.yaml`, `**/values*.yaml`, and the pipelines under `.github/workflows/`, `.azure/` or `azure-pipelines*.yml`. From them: the environments by name, and per resource the name expression and what it evaluates to in each environment.
 
@@ -30,7 +30,7 @@ The method for writing or changing an E100. It tells you what to read, where eve
 
 ## Where a name comes from
 
-- **The Name column** is the D100's, never yours. Take every part of the area's D100 §3 not marked `planned`; a part that runs goes to §3.1, one that stores or carries goes to §3.2. An outside system the area holds a deployed resource for (a shared cluster it writes to) goes to §3.2 with its owner in the cell.
+- **The Name column** is the D100's, never yours. Take every part of the area's D100 §3 not marked `planned`: the rows of its §3.1 Deployable components are §3.1 here, under the same heading, the rows of its §3.2 Resources are §3.2 here, in the same order. A D100 with one table of parts is in an older form: say so and offer the architecture path first, since which table a part belongs to is the D100's call. An outside system the area holds a deployed resource for (a shared cluster it writes to) goes to §3.2 with its owner in the cell.
 - **A thing the code deploys that the D100 does not name** is not given a name here. Report it: it is a part the D100 lacks, and the D100 is updated first (`asimov-design` with the word *architecture*), or the owner says it is not a part.
 - **A part the D100 names that the code does not deploy** gets its row with `not deployed` in every cell and a line in the report.
 - **A deployed name** is evaluated from the code for each environment: the expression, its parameters for that environment, a conditional that makes one environment differ. Write what a person will see in the portal.
@@ -57,4 +57,5 @@ Before every write, answer the definition §6's six checks on the rendered text,
 - **One row per part.** A row with a placeholder for several parts is split.
 - **Never move the status axis.**
 - **Bump on write.** The version and the date move on every write.
+- **The page never says *part*.** *Component* or *resource*, as the D100's page; grep the rendered text before the write.
 - **Report** the path, the environments, the row counts of §3.1 and §3.2, every `unverified` cell with its reason, every name on one side only, and every check's line.

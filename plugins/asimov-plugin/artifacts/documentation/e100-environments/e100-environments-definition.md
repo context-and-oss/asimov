@@ -40,8 +40,8 @@ The status chip carries `Draft` → `Approved` with a version that moves on ever
 ## 4. Required content
 
 - **§2 Scope.** The area, what the document covers and what belongs to another area's E100, and where the deployed names were read from (the folder of the infrastructure code), in a code span.
-- **§3.1 Components.** One table: `Name` and one column per deployed environment, in the order they are promoted through. One row per part that runs (a web app, a function app, a worker, a job). The cell is the deployed name in a code span.
-- **§3.2 Resources.** The same table for what the components use and that carries a deployed name of its own: a database, a server, a namespace, a hub, a queue, a storage account, a vault, a monitoring workspace. A resource another system provisions is listed with its owner after the name in the cell's text.
+- **§3.1 Deployable components.** One table: `Name` and one column per deployed environment, in the order they are promoted through. One row per row of the D100's §3.1 Deployable components, in its order. The cell is the deployed name in a code span.
+- **§3.2 Resources.** The same table with one row per row of the D100's §3.2 Resources, in its order. A resource another system provisions is listed with its owner after the name in the cell's text.
 - **§4 Per environment.** `local` first: what provisions it and how it stands in for each kind of resource. Then one sub-section per deployed environment with only what differs: the resource group or subscription, the sizing, the data it holds, who may reach it. Never the names again.
 - **§5 Identity per environment**, when the area has sign-in or service identities: who is who in each environment.
 - **§6 How tests target each environment**, when tests run against deployed environments.
@@ -49,6 +49,7 @@ The status chip carries `Draft` → `Approved` with a version that moves on ever
 
 ## 5. Quality rules
 
+- **Two words on the page.** The rendered E100 says *component* and *resource*, as the D100 does, and nowhere *part*.
 - **Name is the key.** The first cell of every §3 row is the part's name exactly as the D100 writes it: the short name people say (`C2DApi`), never the project's or the resource's. The D100 holds what it is; the E100 never describes a part.
 - **Read, never derived.** A deployed name is what the infrastructure code produces. Where the code departs from the naming rule (an older resource, a shortened name), the cell carries the departure, since that is the name a person will meet.
 - **One row per part.** No row stands for several parts with a placeholder (`adapter-{protocol}`); a pattern belongs in the landscape E100's naming rules.
@@ -65,7 +66,7 @@ Run by the authoring file's preview before a write, and by a reviewer. One row e
 | E1 | §2 names the area and, in a code span, where the deployed names were read from. |
 | E2 | §3.1 and §3.2 are each one table with `Name` first and one column per deployed environment, the same columns in both. |
 | E3 | Every `Name` in §3 is a part of the area's D100 §3 or an outside system of its §2, spelled as there. A name the D100 lacks is a Fail of the E100 when the thing does not exist and of the D100 when it does. |
-| E4 | Every part of the D100 §3 not marked `planned` has a row in §3.1 or §3.2. |
+| E4 | Every row of the D100's §3.1 not marked `planned` has a row in §3.1 here, and every row of its §3.2 a row in §3.2 here; none stands in the other table. |
 | E5 | No row carries a placeholder for several parts, and no cell is empty: a deployed name in a code span, `not deployed`, or a name marked `unverified`. |
 | E6 | §4 opens with `local` and has one sub-section per column of §3; none of them restates a §3 name. |
 
