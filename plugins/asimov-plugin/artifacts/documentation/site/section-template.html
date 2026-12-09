@@ -25,11 +25,9 @@
     drawing a section opens with, read from the landscape architecture document's first
     image) or one or more `table` blocks (an area's environments). Empty otherwise.
   - `card`: one per document or group. {{HREF}} {{TYPE}} (D100, D101, E100, T100, T101,
-    Release, Convention, Index, Template, Analysis, Reference, Group, …) {{TITLE}} {{DESC}};
-    the `fmt` block only for a file that is not a page (png, pdf, yaml, md left unrendered);
+    Release, Template, Analysis, Reference, Group, …) {{TITLE}} {{DESC}};
+    the `fmt` block only for a file that is not a page (png, pdf, yaml, md);
     the `chips` block only for a document with a phase or a status (a D101).
-  - `group-head`: on a page that holds several groups under one another (the conventions
-    per stack), one before each group's cards: {{ID}} {{LABEL}} {{DESC}}.
   - `empty`: the body of a section or group page that has no documents yet. The site never
     drops a section: an empty one is a page that says what belongs there and how it comes
     to be ({{WHAT}} and {{HOW}} are the fixed lines the definition states per section).
@@ -85,11 +83,6 @@
 <!-- END chips -->
   </a>
 <!-- END card -->
-
-<!-- BEGIN group-head -->
-<h2 id="{{ID}}">{{LABEL}}</h2>
-<p class="note" style="margin-top:0.3rem">{{DESC}}</p>
-<!-- END group-head -->
 
 <!-- BEGIN empty -->
 <div class="empty">

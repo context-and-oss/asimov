@@ -23,7 +23,6 @@ Load with the file-read tool. In Claude Code `${CLAUDE_PLUGIN_ROOT}` is the plug
    ${CLAUDE_PLUGIN_ROOT}/artifacts/documentation/site/nav-template.html
    ${CLAUDE_PLUGIN_ROOT}/artifacts/documentation/site/home-template.html
    ${CLAUDE_PLUGIN_ROOT}/artifacts/documentation/site/section-template.html
-   ${CLAUDE_PLUGIN_ROOT}/artifacts/documentation/site/document-template.html
    ${CLAUDE_PLUGIN_ROOT}/artifacts/documentation/site/_chrome.css
    ```
 
@@ -46,23 +45,23 @@ pwsh -NoProfile -File "${CLAUDE_PLUGIN_ROOT}/skills/artifact-site-authoring/scri
 
 1. **Plan**, when the verb is `plan`: run `-Plan`, return the model's sections with one line per child (its kind, label and document count), the uncategorised files, whether project info was found, and the number of files a run writes. Stop.
 2. **Check**, when the verb is `check`: run `-Check`, return its line (up to date, or the files that would change). Stop.
-3. **Write**: run the script with no switch. Return the report as printed: files written and unchanged, documents per section, markdown rendered or left unrendered (Windows PowerShell 5.1 cannot render markdown; the cards then link the `.md`), pages where no nav block could be placed, files that fit no section, and whether project info was found.
-4. **Say what to do about the report**, one line each, only for what the report lists: a file that fits no section goes under `documentation/analysis/`, `reference/` or `features/` or is removed; a page with no nav block gets `<nav class="top-nav"></nav>` once, after which the site keeps it; no project info means the front page says so until `asimov-project project info` writes it.
+3. **Write**: run the script with no switch. Return the report as printed: files written and unchanged, documents per section, pages where no nav block could be placed, environment documents without their section-3 tables, names an environment document and its architecture do not share, files that fit no section, and whether project info was found.
+4. **Say what to do about the report**, one line each, only for what the report lists: a file that fits no section goes under `documentation/analysis/`, `reference/` or `features/` or is removed; a page with no nav block gets `<nav class="top-nav"></nav>` once, after which the site keeps it; no project info means the front page says so until `asimov-project project info` writes it; an environments document without its tables, or with names out of step, is rewritten through `asimov-design environments` (the names are the architecture's, so a name only the environments document has is settled in the architecture first).
 
 ## The rules the script implements
 
 The script is the method; these are its specification and the fallback where it cannot run.
 
 - **The taxonomy is fixed**: Home, Architecture, Environments, Features, Testing, Project, Reference. Every section is a page; an empty one says what belongs there and how it comes to be. Nothing is hidden.
-- **Areas come from `project/info.html`** (the project info): Architecture holds the landscape `D100` (the one naming no area) then one `D100` per area; Environments one page per area from the `E100` naming it, with its section-3 tables rendered, then the landscape `E100` as *Naming & rules*; Features one group per area, a `D101` placed by the area named in its file name and otherwise with the first area this repository holds; Testing the `T100` as *Strategy* and each `T101` as *<Area> test plan*. Without project info, the documents are listed by their own titles and the front page says the project info is missing.
-- **Conventions** are a child of Architecture, one group per stack folder under `conventions/`, the read-list `README.md` first. **Code structure** is the drawings at the root of `documentation/`.
+- **Areas come from `project/info.html`** (the project info): Architecture holds the landscape `D100` (the one naming no area) then one `D100` per area; Environments one page per area from the `E100` naming it, showing its section-3 tables (Name, then one column per environment) and never assembling them from another section, then the landscape `E100` as *Naming & rules*; Features one group per area, a `D101` placed by the area named in its file name and otherwise with the first area this repository holds; Testing the `T100` as *Strategy* and each `T101` as *<Area> test plan*. Without project info, the documents are listed by their own titles and the front page says the project info is missing.
+- **Code structure** is the drawings at the root of `documentation/`, a child of Architecture. **Conventions are not on the site**: `conventions/` is the build agents' reading and gets no section, card or page.
 - **Project** lists `project/info.html` and `project/risk-log.html` when they exist, then the releases (`releases/`), newest first.
 - **Reference** has three groups: analyses (`analysis/`), research (files directly under `reference/`) and external (folders under `reference/`).
 - **One card per document**: an `.md` beside an `.html` is the `.html`; a `.pdf` beside either is its print and gets no card. A card carries the document's own title (its `h1`, with a leading family code removed), its one line (its tagline, lede or first paragraph), and for a `D101` its phase and status chips.
-- **Markdown is rendered** into `_site/doc/<path>.html` from `document-template.html` with the frame and an *On this page* list, links to rendered siblings pointed at the renderings; the markdown stays the record and the rendering is never edited. Only on PowerShell 7.
+- **No document is copied or rendered**: a card links the file itself; a markdown document carries the `md` badge and opens as markdown.
 - **The nav block** between `<!-- asimov-nav:start -->` and `<!-- asimov-nav:end -->` is written into every page the site indexes and every page under `project/`, the paths relative to each page, the section and child of the page active, the phase and status chips moved into the sub-nav. A page with neither markers nor a `<nav class="top-nav">` is left alone and reported.
-- **Wholesale and idempotent.** Every owned file is rendered every run; a second run writes nothing. A page under `_site/` the model no longer produces is removed.
-- **Excluded**: `_site/`, `index.html`, `_chrome.css`, any name starting with `_`, `README.md`, `specs/`, `decks/`, `images/`, `mockups/`, `_raw/`, `*.review.md`, `*.generated.html`.
+- **Wholesale and idempotent.** Every owned file is rendered every run; a second run writes nothing. A page under `_site/` the model no longer produces is removed, with the folder it leaves empty.
+- **Excluded**: `_site/`, `index.html`, `_chrome.css`, any name starting with `_`, `README.md`, `specs/`, `decks/`, `conventions/`, `images/`, `mockups/`, `_raw/`, `*.review.md`, `*.generated.html`.
 
 ## Where no PowerShell runs
 
